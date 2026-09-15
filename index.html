@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in · Joy Mountain</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-body">
+
+  <main class="auth-card">
+    <header class="auth-header">
+      <div class="logo" aria-hidden="true">▲</div>
+      <h1>Joy Mountain</h1>
+      <p class="subtitle">Sign in to your account</p>
+    </header>
+
+    <!-- novalidate turns off the browser's default bubbles so our own
+         messages are the only ones the user sees -->
+    <form id="login-form" novalidate>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="email"
+          required
+          aria-describedby="email-error">
+        <p class="field-error" id="email-error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            aria-describedby="password-error">
+          <button type="button" class="toggle-password" data-target="password" aria-label="Show password">Show</button>
+        </div>
+        <p class="field-error" id="password-error" role="alert"></p>
+      </div>
+
+      <!-- Errors that apply to the whole form (bad credentials, network down) -->
+      <p class="form-error" id="form-error" role="alert"></p>
+
+      <button type="submit" class="btn-primary" id="submit-btn">Sign in</button>
+    </form>
+
+    <p class="auth-footer">
+      Don't have an account? <a href="register.html">Create one</a>
+    </p>
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

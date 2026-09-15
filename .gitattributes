@@ -1,0 +1,14 @@
+# Store every text file with LF endings in the repo, regardless of whose
+# machine committed it. Without this, the result depends on each developer's
+# core.autocrlf setting, and a Windows checkout can show whole files as
+# changed when nothing actually changed. Matters more once the Linux build
+# server in the Amplify step starts reading this repo.
+* text=auto eol=lf
+
+# Images are binary — never touch their bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary

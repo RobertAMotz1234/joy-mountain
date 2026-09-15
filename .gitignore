@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# secrets and local config
+.env
+.env.*
+
+# AWS Amplify generated config (step 4 of docs/inventory-spec.md)
+amplify_outputs.json
+amplifyconfiguration.json
+aws-exports.js
+.amplify/
+
+# editor / OS noise
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory · Faith on Joy Mountain</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="logo" aria-hidden="true">▲</span>
+      <span>Faith on Joy Mountain</span>
+    </div>
+    <div class="topbar-right">
+      <span id="user-greeting" class="greeting"></span>
+      <button type="button" id="signout-btn" class="btn-ghost">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1>Inventory</h1>
+    <p class="muted" id="item-count"></p>
+
+    <!-- Cards get stamped out into here by js/inventory.js -->
+    <div class="card-grid" id="card-grid"></div>
+  </main>
+
+  <!--
+    The blueprint for ONE card.
+
+    Everything inside <template> is inert — the browser parses it but does
+    not display it or load the image. JavaScript makes a copy for each
+    item, fills in the blanks, and drops the copy into the grid above.
+  -->
+  <template id="card-template">
+    <article class="card">
+      <div class="card-media">
+        <img class="card-image" alt="" loading="lazy">
+        <span class="card-badge"></span>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title"></h2>
+        <p class="card-description"></p>
+        <div class="card-footer">
+          <span class="card-price"></span>
+          <span class="card-stock"></span>
+        </div>
+
+        <!--
+          This button is what makes the card clickable. CSS stretches its
+          invisible ::after over the whole card, so a click anywhere on the
+          card hits this button. Doing it with a real <button> rather than
+          a click handler on the <article> means keyboard users can Tab to
+          it and screen readers announce it properly.
+        -->
+        <button type="button" class="card-link">
+          View details<span class="sr-only"></span>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <!--
+    The detail view. <dialog> is built into the browser: it gives us the
+    dark backdrop, Escape-to-close, and focus handling for free.
+    One dialog gets reused and refilled for whichever card was clicked.
+  -->
+  <dialog id="detail-dialog" class="detail" aria-labelledby="detail-title">
+    <button type="button" class="detail-close" id="detail-close" aria-label="Close">&times;</button>
+
+    <div class="detail-layout">
+
+      <div class="detail-gallery">
+        <img class="detail-image" id="detail-image" alt="">
+        <div class="detail-thumbs" id="detail-thumbs"></div>
+      </div>
+
+      <div class="detail-info">
+        <span class="detail-category" id="detail-category"></span>
+        <h2 class="detail-title" id="detail-title"></h2>
+
+        <div class="detail-meta">
+          <span class="detail-price" id="detail-price"></span>
+          <span class="detail-stock" id="detail-stock"></span>
+        </div>
+
+        <p class="detail-size" id="detail-size"></p>
+        <p class="detail-description" id="detail-description"></p>
+
+        <div class="detail-section" id="detail-origin-wrap">
+          <h3>Where it comes from</h3>
+          <p id="detail-origin"></p>
+        </div>
+
+        <div class="detail-section" id="detail-ingredients-wrap">
+          <h3 id="detail-ingredients-heading">Ingredients</h3>
+          <ul id="detail-ingredients"></ul>
+        </div>
+
+        <div class="detail-section" id="detail-notes-wrap">
+          <h3>Good to know</h3>
+          <p id="detail-notes"></p>
+        </div>
+      </div>
+
+    </div>
+  </dialog>
+
+  <script type="module" src="js/inventory.js"></script>
+</body>
+</html>
