@@ -3,7 +3,11 @@
  */
 
 import { requireAuth, signOut } from './auth.js';
-import { items } from './data/items.js';
+import { loadProducts } from './product-store.js';
+
+let items = [];
+try { items = loadProducts().items; }
+catch (error) { document.getElementById('inventory-error').textContent = error.message; }
 
 /* ---------- page setup ---------- */
 
@@ -75,7 +79,8 @@ function buildCard(item) {
 
   // textContent, never innerHTML — see note in the walkthrough.
   card.querySelector('.card-title').textContent = item.name;
-  card.querySelector('.card-description').textContent = item.shortDescription;
+  card.querySelector('.card-description').textContent =
+    `${item.isDemo ? 'Demo product · ' : ''}${item.shortDescription}`;
   card.querySelector('.card-price').textContent = money.format(item.price);
 
   const stock = STOCK[item.availability] ?? STOCK.in_stock;
@@ -114,7 +119,7 @@ for (const item of items) {
 grid.append(tray);
 
 document.getElementById('item-count').textContent =
-  `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+  items.length ? `${items.length} ${items.length === 1 ? 'item' : 'items'}` : 'No demo products to display. Use Manage products to add some.';
 
 /* ---------- the detail modal ---------- */
 
@@ -178,6 +183,7 @@ function openDetail(item) {
   el.category.hidden = !category;
 
   el.title.textContent = item.name;
+  document.getElementById('detail-demo').hidden = !item.isDemo;
   el.price.textContent = money.format(item.price);
 
   const stock = STOCK[item.availability] ?? STOCK.in_stock;
@@ -185,7 +191,7 @@ function openDetail(item) {
   el.stock.className = `detail-stock ${stock.className}`;
 
   fillOrHide(el.size, el.size, item.size);
-  el.description.textContent = item.fullDescription ?? item.shortDescription;
+  el.description.textContent = item.fullDescription || item.shortDescription;
 
   fillOrHide(el.originWrap, el.origin, item.origin);
   fillOrHide(el.notesWrap, el.notes, item.notes);

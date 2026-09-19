@@ -1,118 +1,125 @@
-/**
- * items.js — fake inventory data.
- *
- * TEMPORARY. Later this same list arrives from the database instead of
- * being typed here. The card-building code never needs to know the
- * difference — it just gets an array either way.
- *
- * Shape follows docs/inventory-spec.md. The card only uses the first
- * five fields; the rest are for the detail view we build next.
- */
-
+/** Fictional inventory for development. Replace with real product data when ready. */
 export const items = [
   {
-    id: 'mountain-honey',
-    name: 'Mountain Honey',
-    shortDescription: 'Raw local honey',
-    price: 12.00,
-    image: 'images/mountain-honey.jpg',
-    availability: 'in_stock',
-
-    // --- detail view fields ---
-    fullDescription:
-      'Unfiltered, unpasteurized wildflower honey from our own hives. ' +
-      'Because it is raw, it will crystallize over time — that is a sign ' +
-      'it has not been heat-treated. Set the jar in warm water to return ' +
-      'it to liquid.',
-    size: '16 oz jar',
-    category: 'homegrown',
-    origin: 'Harvested from our hives on the north ridge, August 2026',
-    ingredients: ['Raw wildflower honey'],
-    images: [
-      'images/mountain-honey-2.jpg',
-      'images/mountain-honey-3.jpg'
+    "id": "mountain-honey",
+    "name": "Mountain Wildflower Honey",
+    "shortDescription": "Golden honey for tea and toast",
+    "price": 12,
+    "image": "images/placeholder.svg",
+    "availability": "in_stock",
+    "fullDescription": "A sample wildflower honey with a mellow floral flavor, packaged in a reusable glass jar.",
+    "size": "16 oz jar",
+    "category": "homegrown",
+    "origin": "Sample mountain apiary",
+    "ingredients": [
+      "Wildflower honey"
     ],
-    notes: 'Not recommended for children under one year old.'
+    "images": [],
+    "isDemo": true,
+    "notes": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
   },
   {
-    id: 'goat-milk-soap',
-    name: 'Goat Milk Soap',
-    shortDescription: 'Lavender and oatmeal',
-    price: 7.50,
-    image: 'images/goat-milk-soap.jpg',
-    availability: 'in_stock',
-
-    fullDescription:
-      'Cold-process soap made in small batches with milk from our herd. ' +
-      'Gentle enough for sensitive skin, with ground oatmeal for a light scrub.',
-    size: '4.5 oz bar',
-    category: 'handmade',
-    origin: 'Made on the farm in small batches, cured six weeks',
-    ingredients: ['Goat milk', 'Olive oil', 'Coconut oil', 'Lye', 'Lavender essential oil', 'Ground oatmeal'],
-    images: ['images/goat-milk-soap-2.jpg']
+    "id": "goat-milk-soap",
+    "name": "Lavender Oatmeal Soap",
+    "shortDescription": "A lavender-scented everyday soap bar",
+    "price": 7.5,
+    "image": "images/placeholder.svg",
+    "availability": "in_stock",
+    "fullDescription": "A sample soap bar with a soft lavender scent and finely ground oatmeal.",
+    "size": "4.5 oz bar",
+    "category": "handmade",
+    "origin": "Sample farm workshop",
+    "ingredients": [
+      "Goat milk",
+      "Olive oil",
+      "Coconut oil",
+      "Sodium hydroxide",
+      "Lavender essential oil",
+      "Oatmeal"
+    ],
+    "images": [],
+    "isDemo": true,
+    "notes": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
   },
   {
-    id: 'apple-butter',
-    name: 'Apple Butter',
-    shortDescription: 'Slow-cooked, no added pectin',
-    price: 9.00,
-    image: 'images/apple-butter.jpg',
-    availability: 'low',
-
-    fullDescription:
-      'Cooked down over eight hours until dark and spreadable. ' +
-      'Sweetened lightly — the apples do most of the work.',
-    size: '12 oz jar',
-    category: 'homegrown',
-    origin: 'Made from our orchard windfalls, September 2026',
-    ingredients: ['Apples', 'Cane sugar', 'Cinnamon', 'Cloves', 'Lemon juice']
+    "id": "apple-butter",
+    "name": "Cinnamon Apple Butter",
+    "shortDescription": "A spiced apple spread for breakfast",
+    "price": 9,
+    "image": "images/placeholder.svg",
+    "availability": "low",
+    "fullDescription": "A sample apple spread with cinnamon and cloves, ideal for serving with toast, biscuits, or pancakes.",
+    "size": "12 oz jar",
+    "category": "homegrown",
+    "origin": "Sample hillside orchard",
+    "ingredients": [
+      "Apples",
+      "Sugar",
+      "Cinnamon",
+      "Cloves",
+      "Lemon juice"
+    ],
+    "images": [],
+    "isDemo": true,
+    "notes": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
   },
   {
-    id: 'beeswax-candles',
-    name: 'Beeswax Candles',
-    shortDescription: 'Pair of hand-dipped tapers',
-    price: 16.00,
-    image: 'images/beeswax-candles.jpg',
-    availability: 'in_stock',
-
-    fullDescription:
-      'Hand-dipped from wax rendered off our own frames. Burns clean with ' +
-      'a faint honey scent and no added fragrance.',
-    size: '2 tapers, 10 in each',
-    category: 'handmade',
-    origin: 'Dipped by hand from our own rendered beeswax',
-    ingredients: ['100% beeswax', 'Cotton wick']
+    "id": "beeswax-candles",
+    "name": "Beeswax Taper Candles",
+    "shortDescription": "Two warm-toned table candles",
+    "price": 16,
+    "image": "images/placeholder.svg",
+    "availability": "in_stock",
+    "fullDescription": "A sample pair of beeswax tapers with cotton wicks, designed for a simple dinner-table setting.",
+    "size": "Pair of 10-inch tapers",
+    "category": "handmade",
+    "origin": "Sample candle workshop",
+    "ingredients": [
+      "Beeswax",
+      "Cotton wick"
+    ],
+    "images": [],
+    "isDemo": true,
+    "notes": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
   },
   {
-    id: 'herb-salt',
-    name: 'Garden Herb Salt',
-    shortDescription: 'Rosemary, thyme, and sage',
-    price: 6.00,
-    image: 'images/herb-salt.jpg',
-    availability: 'out_of_stock',
-
-    fullDescription:
-      'Herbs cut from the kitchen garden, dried and ground with coarse sea ' +
-      'salt. Good on potatoes, eggs, and roast chicken.',
-    size: '4 oz tin',
-    category: 'homegrown',
-    origin: 'Herbs grown and dried in our kitchen garden',
-    ingredients: ['Sea salt', 'Rosemary', 'Thyme', 'Sage', 'Garlic']
+    "id": "herb-salt",
+    "name": "Rosemary Garden Salt",
+    "shortDescription": "A savory blend for roasted vegetables",
+    "price": 6,
+    "image": "images/placeholder.svg",
+    "availability": "out_of_stock",
+    "fullDescription": "A sample seasoning blend of sea salt, rosemary, thyme, and garlic, packed in a small pantry tin.",
+    "size": "4 oz tin",
+    "category": "homegrown",
+    "origin": "Sample kitchen garden",
+    "ingredients": [
+      "Sea salt",
+      "Rosemary",
+      "Thyme",
+      "Sage",
+      "Garlic"
+    ],
+    "images": [],
+    "isDemo": true,
+    "notes": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
   },
   {
-    id: 'wool-dryer-balls',
-    name: 'Wool Dryer Balls',
-    shortDescription: 'Set of three, undyed',
-    price: 14.00,
-    image: 'images/wool-dryer-balls.jpg',
-    availability: 'in_stock',
-
-    fullDescription:
-      'Felted from raw wool. They soften laundry and cut drying time ' +
-      'without dryer sheets. Lasts for roughly a thousand loads.',
-    size: 'Set of 3',
-    category: 'handmade',
-    origin: 'Felted by hand from locally sourced wool',
-    ingredients: ['100% wool']
+    "id": "wool-dryer-balls",
+    "name": "Natural Wool Dryer Balls",
+    "shortDescription": "Three reusable wool laundry balls",
+    "price": 14,
+    "image": "images/placeholder.svg",
+    "availability": "in_stock",
+    "fullDescription": "A sample set of undyed wool balls for a laundry-room product display.",
+    "size": "Set of 3",
+    "category": "handmade",
+    "origin": "Sample local fiber studio",
+    "ingredients": [
+      "Wool"
+    ],
+    "images": [],
+    "isDemo": true,
+    "notes": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
   }
 ];

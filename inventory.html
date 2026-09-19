@@ -15,13 +15,16 @@
     </div>
     <div class="topbar-right">
       <span id="user-greeting" class="greeting"></span>
+      <a href="manage.html">Manage products</a>
       <button type="button" id="signout-btn" class="btn-ghost">Sign out</button>
     </div>
   </header>
 
   <main class="page">
     <h1>Inventory</h1>
+    <p class="demo-notice"><strong>Demo inventory</strong> — These sample products, prices, and stock levels are fictional. Nothing is available to purchase.</p>
     <p class="muted" id="item-count"></p>
+    <p id="inventory-error" class="form-error" role="alert"></p>
 
     <!-- Cards get stamped out into here by js/inventory.js -->
     <div class="card-grid" id="card-grid"></div>
@@ -80,6 +83,7 @@
       <div class="detail-info">
         <span class="detail-category" id="detail-category"></span>
         <h2 class="detail-title" id="detail-title"></h2>
+        <p class="muted" id="detail-demo" hidden>Demo product — sample price and availability. Not for sale.</p>
 
         <div class="detail-meta">
           <span class="detail-price" id="detail-price"></span>

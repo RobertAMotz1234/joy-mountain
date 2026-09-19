@@ -4,7 +4,8 @@
   "private": true,
   "description": "Faith on Joy Mountain — storefront for homegrown, handmade and locally produced goods.",
   "scripts": {
-    "start": "serve . -l 3000"
+    "start": "serve . -l 3000",
+    "test": "node tests/product-store.test.mjs"
   },
   "devDependencies": {
     "serve": "^14.2.6"

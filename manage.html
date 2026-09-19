@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage demo products · Joy Mountain</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand"><span class="logo" aria-hidden="true">▲</span> Faith on Joy Mountain</div>
+    <div class="topbar-right"><a href="inventory.html">View inventory</a><button class="btn-ghost" id="signout-btn" type="button">Sign out</button></div>
+  </header>
+  <main class="page">
+    <h1>Manage demo products</h1>
+    <p class="demo-notice">Practice with sample products. Changes stay in this browser and are not shared with other devices. All products remain marked as demos, not for sale.</p>
+    <p id="manager-error" class="form-error" role="alert"></p>
+    <p id="manager-status" role="status" aria-live="polite"></p>
+    <div class="editor-actions"><button id="add-product" class="btn-primary" type="button">Add product</button><button id="restore-products" class="btn-ghost" type="button">Restore original samples</button></div>
+    <p id="manager-count" class="muted"></p>
+    <div id="product-list" class="product-list"></div>
+  </main>
+  <dialog id="product-editor" class="editor-dialog" aria-labelledby="editor-title">
+    <form id="product-form">
+      <h2 id="editor-title">Add demo product</h2>
+      <p class="muted">Sample details only. Leave the image path blank to use the placeholder.</p>
+      <div class="editor-fields">
+        <div class="field"><label for="product-name">Product name</label><input id="product-name" name="name" type="text" maxlength="100" required></div>
+        <div class="field"><label for="product-price">Price (USD)</label><input id="product-price" name="price" type="number" min="0" max="99999.99" step="0.01" required></div>
+        <div class="field editor-wide"><label for="product-short">Short description</label><input id="product-short" name="shortDescription" type="text" maxlength="180" required></div>
+        <div class="field editor-wide"><label for="product-description">Full description</label><textarea id="product-description" name="fullDescription" maxlength="3000" rows="3"></textarea></div>
+        <div class="field"><label for="product-category">Category</label><select id="product-category" name="category"><option value="homegrown">Homegrown</option><option value="handmade">Handmade</option><option value="local">Locally produced</option></select></div>
+        <div class="field"><label for="product-stock">Sample stock level</label><select id="product-stock" name="availability"><option value="in_stock">In stock</option><option value="low">Only a few</option><option value="out_of_stock">Sold out</option></select></div>
+        <div class="field"><label for="product-size">Size or quantity</label><input id="product-size" name="size" type="text" maxlength="100"></div>
+        <div class="field"><label for="product-image">Image path</label><input id="product-image" name="image" type="text" placeholder="images/placeholder.svg"></div>
+        <div class="field editor-wide"><label for="product-origin">Sample origin</label><input id="product-origin" name="origin" type="text" maxlength="300"></div>
+        <div class="field editor-wide"><label for="product-ingredients">Ingredients or materials (one per line)</label><textarea id="product-ingredients" name="ingredients" rows="3" maxlength="6030"></textarea></div>
+        <div class="field editor-wide"><label for="product-notes">Additional notes</label><textarea id="product-notes" name="notes" maxlength="1000" rows="2"></textarea></div>
+      </div>
+      <p id="editor-error" class="form-error" role="alert"></p>
+      <div class="editor-actions"><button class="btn-primary" type="submit">Save product</button><button class="btn-ghost" id="cancel-edit" type="button">Cancel</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="js/manage.js"></script>
+</body>
+</html>
