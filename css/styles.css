@@ -195,6 +195,61 @@ input.invalid:focus {
   cursor: not-allowed;
 }
 
+/* The confirm page's success step uses an <a>, which needs the box and
+   centring a <button> gets for free. */
+a.btn-primary {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ---------- Confirm email page ---------- */
+
+.confirm-intro { margin: 0 0 22px; text-align: center; }
+
+.code-input {
+  font-size: 22px;
+  letter-spacing: 0.4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.auth-success {
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 1px solid #b8d8cd;
+  border-radius: 10px;
+  background: #edf7f2;
+  color: #18594a;
+  text-align: center;
+}
+
+/* A button that reads as a link — keeps "Resend" keyboard- and
+   screen-reader-correct without looking like a second submit. */
+.link-button {
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.resend-status {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
 .btn-ghost {
   padding: 7px 14px;
   font-size: 14px;

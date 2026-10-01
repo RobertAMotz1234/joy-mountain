@@ -20,6 +20,9 @@ const AUTH_MODE = 'local';        // 'local' | 'cognito'
 const USERS_KEY = 'jm_users';
 const SESSION_KEY = 'jm_session';
 
+/** Stand-in for the emailed code while AUTH_MODE is 'local'. See confirmSignUp. */
+const LOCAL_TEST_CODE = '123456';
+
 /* ---------- helpers ---------- */
 
 async function hash(text) {
@@ -93,6 +96,59 @@ export async function signUp({ name, email, password }) {
   throw new Error(`AUTH_MODE '${AUTH_MODE}' is not implemented yet.`);
 }
 
+/**
+ * Finish sign-up with the code Cognito emails out.
+ *
+ * The local stub has no email, so it accepts LOCAL_TEST_CODE and rejects
+ * everything else. That exists so confirm.html can be built and tested
+ * before Cognito is switched on — not because local accounts need
+ * confirming. signUp() in local mode still returns 'done'.
+ */
+export async function confirmSignUp({ email, code }) {
+  if (AUTH_MODE === 'local') {
+    const users = readUsers();
+    const user = users[email.toLowerCase()];
+
+    if (!user) {
+      throw new AuthError('We couldn’t find an account for that email.');
+    }
+    if (code !== LOCAL_TEST_CODE) {
+      throw new AuthError('That code isn’t right. Check the email and try again.');
+    }
+
+    user.confirmedAt = new Date().toISOString();
+    writeUsers(users);
+    return { confirmed: true };
+  }
+
+  // --- Cognito version ---
+  // const { confirmSignUp } = await import('aws-amplify/auth');
+  // await confirmSignUp({ username: email, confirmationCode: code });
+  // return { confirmed: true };
+
+  throw new Error(`AUTH_MODE '${AUTH_MODE}' is not implemented yet.`);
+}
+
+/** Send the verification code again. */
+export async function resendCode({ email }) {
+  if (AUTH_MODE === 'local') {
+    const users = readUsers();
+    if (!users[email.toLowerCase()]) {
+      throw new AuthError('We couldn’t find an account for that email.');
+    }
+    // Nothing to send — the local stub has no mail. Report success so the
+    // page's resend path can be exercised.
+    return { sent: true };
+  }
+
+  // --- Cognito version ---
+  // const { resendSignUpCode } = await import('aws-amplify/auth');
+  // await resendSignUpCode({ username: email });
+  // return { sent: true };
+
+  throw new Error(`AUTH_MODE '${AUTH_MODE}' is not implemented yet.`);
+}
+
 /** Sign in and start a session. */
 export async function signIn({ email, password }) {
   if (AUTH_MODE === 'local') {
@@ -134,7 +190,14 @@ export async function signOut() {
   // await signOut();
 }
 
-/** @returns the signed-in user, or null. */
+/**
+ * @returns {Promise<{email: string, name: string}|null>} the signed-in user.
+ *
+ * Both modes return the SAME shape. Cognito's own getCurrentUser() gives
+ * back { username, userId } with no name on it, so the Cognito branch has
+ * to fetch the attributes too — otherwise the greeting in inventory.js
+ * renders "undefined".
+ */
 export async function getCurrentUser() {
   if (AUTH_MODE === 'local') {
     try {
@@ -144,8 +207,17 @@ export async function getCurrentUser() {
     }
   }
 
-  // const { getCurrentUser } = await import('aws-amplify/auth');
-  // try { return await getCurrentUser(); } catch { return null; }
+  // --- Cognito version ---
+  // const { getCurrentUser, fetchUserAttributes } = await import('aws-amplify/auth');
+  // try {
+  //   const { username } = await getCurrentUser();
+  //   const attributes = await fetchUserAttributes();
+  //   return { email: attributes.email ?? username, name: attributes.name ?? '' };
+  // } catch {
+  //   return null;   // not signed in, or the session expired
+  // }
+
+  throw new Error(`AUTH_MODE '${AUTH_MODE}' is not implemented yet.`);
 }
 
 /**

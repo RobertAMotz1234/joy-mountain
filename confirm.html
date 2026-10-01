@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm your email · Joy Mountain</title>
+  <!-- Mountain mark matching the ▲ logo, inline so there's no extra request. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6f5c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-body">
+
+  <main class="auth-card">
+    <header class="auth-header">
+      <div class="logo" aria-hidden="true">▲</div>
+      <h1>Joy Mountain</h1>
+      <p class="subtitle">Confirm your email</p>
+    </header>
+
+    <!-- The form and the success panel swap places; only one is ever shown. -->
+    <section id="confirm-step">
+
+      <p class="subtitle confirm-intro">
+        We sent a 6-digit code to <strong id="pending-email"></strong>.
+        Enter it below to finish creating your account.
+      </p>
+
+      <!-- novalidate turns off the browser's default bubbles so our own
+           messages are the only ones the user sees -->
+      <form id="confirm-form" novalidate>
+
+        <div class="field">
+          <label for="code">Verification code</label>
+          <input
+            type="text"
+            id="code"
+            name="code"
+            class="code-input"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            required
+            aria-describedby="code-error">
+          <p class="field-error" id="code-error" role="alert"></p>
+        </div>
+
+        <p class="form-error" id="form-error" role="alert"></p>
+
+        <button type="submit" class="btn-primary" id="submit-btn">Confirm account</button>
+      </form>
+
+      <p class="auth-footer">
+        Didn't get it? <button type="button" class="link-button" id="resend-btn">Resend code</button>
+        <span class="resend-status" id="resend-status" role="status"></span>
+      </p>
+
+    </section>
+
+    <section id="success-step" hidden>
+      <p class="auth-success" role="status">
+        Your account is confirmed. Sign in to continue.
+      </p>
+      <a class="btn-primary" href="index.html">Go to sign in</a>
+    </section>
+
+    <p class="auth-footer">
+      Wrong address? <a href="register.html">Start over</a>
+    </p>
+  </main>
+
+  <script type="module" src="js/confirm.js"></script>
+</body>
+</html>
