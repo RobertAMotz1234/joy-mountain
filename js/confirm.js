@@ -53,17 +53,25 @@ form.addEventListener('submit', async event => {
   submitBtn.disabled = true;
   submitBtn.textContent = 'Confirming…';
 
-  try {
-    await confirmSignUp({ email, code });
-
-    // Deliberately NOT signing them in here. That would mean having kept
-    // their password around since register.html, and a password parked in
-    // sessionStorage is a real liability. One extra sign-in is cheaper.
+  // Deliberately NOT signing them in here. That would mean having kept
+  // their password around since register.html, and a password parked in
+  // sessionStorage is a real liability. One extra sign-in is cheaper.
+  const showSuccess = () => {
     sessionStorage.removeItem(PENDING_KEY);
     document.getElementById('confirm-step').hidden = true;
     document.getElementById('success-step').hidden = false;
+  };
+
+  try {
+    await confirmSignUp({ email, code });
+    showSuccess();
 
   } catch (err) {
+    // Confirmed in another tab, or a double-submit: the goal is met.
+    if (err.code === 'ALREADY_CONFIRMED') {
+      showSuccess();
+      return;
+    }
     if (err instanceof AuthError || err.expected) {
       setFormError(err.message);
     } else {

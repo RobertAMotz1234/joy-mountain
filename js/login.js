@@ -61,6 +61,14 @@ form.addEventListener('submit', async event => {
     await signIn({ email, password });
     window.location.href = 'inventory.html';
   } catch (err) {
+    // Registered but never entered the emailed code: send them to finish.
+    // confirm.html reads the email from here, the same handoff register.js uses.
+    if (err.code === 'NEEDS_CONFIRMATION') {
+      sessionStorage.setItem('jm_pending_email', email);
+      window.location.href = 'confirm.html';
+      return;
+    }
+
     // Errors we raised on purpose are safe to show. Anything else is a
     // bug or an outage — log it for us, show something generic to them.
     if (err instanceof AuthError || err.expected) {
