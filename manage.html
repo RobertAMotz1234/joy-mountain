@@ -36,7 +36,7 @@
   <dialog id="product-editor" class="editor-dialog" aria-labelledby="editor-title">
     <form id="product-form">
       <h2 id="editor-title">Add demo product</h2>
-      <p class="muted">Sample details only. Leave the image path blank to use the placeholder.</p>
+      <p class="muted">Sample details only. For a photo, enter its path in the image bucket, such as products/mountain-honey/main-v1.webp. Leave it blank to use the placeholder.</p>
       <div class="editor-fields">
         <div class="field"><label for="product-name">Product name</label><input id="product-name" name="name" type="text" maxlength="100" required></div>
         <div class="field"><label for="product-price">Price (USD)</label><input id="product-price" name="price" type="number" min="0" max="99999.99" step="0.01" required></div>
@@ -45,7 +45,7 @@
         <div class="field"><label for="product-category">Category</label><select id="product-category" name="category"><option value="homegrown">Homegrown</option><option value="handmade">Handmade</option><option value="local">Locally produced</option></select></div>
         <div class="field"><label for="product-stock">Sample stock level</label><select id="product-stock" name="availability"><option value="in_stock">In stock</option><option value="low">Only a few</option><option value="out_of_stock">Sold out</option></select></div>
         <div class="field"><label for="product-size">Size or quantity</label><input id="product-size" name="size" type="text" maxlength="100"></div>
-        <div class="field"><label for="product-image">Image path</label><input id="product-image" name="image" type="text" placeholder="images/placeholder.svg"></div>
+        <div class="field"><label for="product-image">Image path</label><input id="product-image" name="image" type="text" placeholder="products/mountain-honey/main-v1.webp"></div>
         <div class="field editor-wide"><label for="product-origin">Sample origin</label><input id="product-origin" name="origin" type="text" maxlength="300"></div>
         <div class="field editor-wide"><label for="product-ingredients">Ingredients or materials (one per line)</label><textarea id="product-ingredients" name="ingredients" rows="3" maxlength="6030"></textarea></div>
         <div class="field editor-wide"><label for="product-notes">Additional notes</label><textarea id="product-notes" name="notes" maxlength="1000" rows="2"></textarea></div>

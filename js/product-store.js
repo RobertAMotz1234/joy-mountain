@@ -3,6 +3,14 @@ import { items as samples } from './data/items.js';
 export const STORAGE_KEY = 'jm_demo_inventory_v1';
 export const originalProducts = () => structuredClone(samples);
 
+// Two kinds of image path are allowed, and nothing else:
+//   images/<name>.<ext>               a file shipped with this site (the placeholder)
+//   products/<id>/<name>-v<N>.webp    a photo in S3, served through CloudFront
+// Both are plain relative paths, so no URL scheme ("https:", "javascript:"),
+// no "..", and no host can sneak in through the editor's image field.
+const LOCAL_IMAGE = /^images\/[a-zA-Z0-9_-]+\.(svg|png|jpe?g|webp)$/i;
+const CDN_IMAGE = /^products\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*-v\d+\.webp$/;
+
 export function validateProduct(item) {
   if (!item || typeof item.id !== 'string' || !item.id.trim()) throw new Error('Product ID is missing.');
   for (const [key, max, required] of [['name', 100, true], ['shortDescription', 180, true], ['fullDescription', 3000], ['size', 100], ['origin', 300], ['notes', 1000]]) {
@@ -15,7 +23,9 @@ export function validateProduct(item) {
   }
   if (!['homegrown', 'handmade', 'local'].includes(item.category)) throw new Error('Choose a valid category.');
   if (!['in_stock', 'low', 'out_of_stock'].includes(item.availability)) throw new Error('Choose a valid stock level.');
-  if (!/^images\/[a-zA-Z0-9_-]+\.(svg|png|jpe?g|webp)$/i.test(item.image)) throw new Error('Use an image path such as images/placeholder.svg.');
+  if (typeof item.image !== 'string' || !(LOCAL_IMAGE.test(item.image) || CDN_IMAGE.test(item.image))) {
+    throw new Error('Use an image path such as products/mountain-honey/main-v1.webp, or images/placeholder.svg.');
+  }
   if (!Array.isArray(item.ingredients) || item.ingredients.length > 30 || item.ingredients.some(x => typeof x !== 'string' || x.length > 200)) throw new Error('Use up to 30 ingredients or materials, each under 200 characters.');
   if (item.isDemo !== true) throw new Error('This editor is for demo products only.');
   return item;

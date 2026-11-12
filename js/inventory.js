@@ -4,6 +4,7 @@
 
 import { requireAuth, signOut } from './auth.js';
 import { loadProducts } from './product-store.js';
+import { IMAGE_BASE_URL } from './config.js';
 
 let items = [];
 try { items = loadProducts().items; }
@@ -26,6 +27,18 @@ document.getElementById('signout-btn').addEventListener('click', async () => {
 /* ---------- shared helpers ---------- */
 
 const PLACEHOLDER = 'images/placeholder.svg';
+
+/**
+ * Turn a stored image path into something an <img> can load.
+ *
+ * Product photos live in S3 behind CloudFront and are stored as their object
+ * key ("products/<id>/main-v1.webp"), so they get the CloudFront base in
+ * front. Anything else ("images/placeholder.svg") is a file in this site and
+ * is used as-is, so older saved product lists keep working.
+ */
+function imageUrl(path) {
+  return path?.startsWith('products/') ? `${IMAGE_BASE_URL}/${path}` : path;
+}
 
 const money = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -73,7 +86,7 @@ function buildCard(item) {
   article.dataset.id = item.id;
 
   const image = card.querySelector('.card-image');
-  image.src = item.image;
+  image.src = imageUrl(item.image);
   image.alt = item.name;
   fallbackOnError(image);
 
@@ -144,12 +157,12 @@ const el = {
 
 function openDetail(item) {
   // --- gallery ---
-  el.image.src = item.image;
+  el.image.src = imageUrl(item.image);
   el.image.alt = item.name;
   fallbackOnError(el.image);
 
   // All photos for this item: the main one plus any extras.
-  const photos = [item.image, ...(item.images ?? [])];
+  const photos = [item.image, ...(item.images ?? [])].map(imageUrl);
   el.thumbs.replaceChildren();          // clear whatever the last item left
 
   if (photos.length > 1) {
