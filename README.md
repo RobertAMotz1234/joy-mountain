@@ -30,6 +30,7 @@ js/config.js      non-secret settings: the CloudFront image address
 js/inventory.js   builds the cards, drives the detail dialog
 js/data/items.js  product data (hardcoded for now)
 docs/             build specs
+amplify.yml       AWS Amplify Hosting build settings (what gets published)
 ```
 
 ## Demo product editor
@@ -64,11 +65,55 @@ Static HTML/CSS/JS, no build step. No backend of its own yet.
 - **Starter inventory** is in `js/data/items.js`; the editor stores a browser-local copy through `js/product-store.js`.
 - Six fictional demo products include sample prices, descriptions, categories, ingredients/materials, and stock states, each with a stock photo served from CloudFront (see **Product images** below). The inventory page, cards, and detail dialog label the products as demos. To replace one, edit its record in `js/data/items.js` and set `isDemo: false`. Remove the page-wide demo notice only once the inventory is real.
 - If you used the editor before the photos were added, your browser still holds the old copy with placeholder paths. Choose **Manage products → Restore original samples** once to see the photos.
-- **Nothing is deployed yet.** Product data is not in a database; the Manage
-  page is not limited to admins. Both are Stage 3 (API Gateway + Lambda +
-  DynamoDB, with an `admin` Cognito group checked server-side).
+- **Hosted on AWS Amplify** (see **Hosting** below).
+- **Not yet done:** product data is not in a database, and the Manage page is
+  not limited to admins — any account that signs up can open it. That is
+  harmless for now because edits stay in that person's own browser, but it
+  must be fixed before the product list is shared. Both are Stage 3 (API
+  Gateway + Lambda + DynamoDB, with an `admin` Cognito group checked
+  server-side; hiding the link in the page would not be enough on its own).
 
 Remaining work and build order: `docs/inventory-spec.md`
+
+## Hosting: AWS Amplify
+
+Live site: **https://main.d1uqn4wd2h771z.amplifyapp.com**
+
+```
+git push ──▶ GitHub (private repo) ──▶ Amplify Hosting builds ──▶ live site
+                                        (amplify.yml)               (HTTPS)
+```
+
+Every push to `main` publishes the site automatically, usually within a few
+minutes. Amplify's GitHub App is allowed to see **only this repository**.
+
+The site has no real build step, but publishing the repository root would also
+expose `README.md`, `docs/`, `tests/` and `package.json`. `amplify.yml`
+instead copies only the files the website needs — the HTML pages, `css/`,
+`js/` and `images/` — into `dist/` and publishes that folder (`dist/` is in
+`.gitignore`). If you add a new top-level folder the site needs, add it to the
+`cp` line in `amplify.yml` too.
+
+| Setting | Choice | Why |
+|---|---|---|
+| Region | us-east-2 (Ohio) | Same Region as Cognito and the image bucket |
+| Framework / build | None; `amplify.yml` copy step | Plain HTML/CSS/JS, nothing to compile |
+| Environment variables | None | The site has no secrets; Cognito IDs and the CloudFront address are public by design |
+| HTTPS | Automatic (Amplify certificate) | `http://` redirects to `https://` |
+| Firewall (WAF) | Off | Billed monthly on this account's plan; not needed for a static demo |
+
+**To check a deploy:** Amplify console → `joy-mountain` → branch `main` shows
+*Deployed* with the latest commit. Then open the live site in a private window
+and sign in.
+
+**Cost:** Amplify Hosting bills per build minute, GB stored and GB served.
+This site is a few hundred KB and builds in about a minute, so expect $0 to a
+few cents a month at portfolio traffic. Check current pricing before relying
+on it.
+
+**Cleanup:** Amplify console → `joy-mountain` → App settings → General →
+**Delete app**. Then remove the AWS Amplify app from GitHub → Settings →
+Applications if nothing else uses it.
 
 ## Product images: private S3 + CloudFront
 
@@ -105,6 +150,75 @@ CloudFront.
 | S3 **Standard** storage class | The photos are under the 128 KB minimum billable size of the Infrequent Access classes, so Standard is cheapest |
 | `Cache-Control: public, max-age=31536000, immutable` on each photo + **versioned names** (`main-v1`, `main-v2`) | Long caching at the edge and in browsers; replacing a photo means a new name, so no stale images and no invalidations |
 | WAF off | The distribution only serves static photos; AWS Shield Standard (free, automatic) still covers network-level DDoS |
+| **Hotlink protection** (CloudFront Function) | Other websites can't embed the photos and run up traffic on this distribution — see below |
+
+### Hotlink protection
+
+A **CloudFront Function**, `joy-mountain-hotlink`, runs on the distribution's
+default behavior as a **viewer request** function: at the edge, on every
+request, *before* the cache is checked — so it also covers photos that are
+already cached. It reads the `Referer` header (the page that asked for the
+image):
+
+| Referer | Result |
+|---|---|
+| `https://main.d1uqn4wd2h771z.amplifyapp.com/...` (the live site) | allowed |
+| `http://localhost:3000/...` (local development) | allowed |
+| none (photo opened directly, or stripped by a privacy setting) | allowed, so real visitors never see broken images |
+| anything else, including look-alikes such as `https://main.d1uqn4wd2h771z.amplifyapp.com.evil.example` | `403 Forbidden` |
+
+**Why a CloudFront Function, not Lambda@Edge or WAF:** a header check is the
+job CloudFront Functions are built for — sub-millisecond, and a free monthly
+allowance far above this site's traffic. Lambda@Edge is for heavier work
+(network calls, request bodies) and costs more; WAF can do this too but is
+billed monthly on this account's plan.
+
+**Limits:** this stops other sites *embedding* the photos. It does not stop
+someone saving a photo they can see, and a script can fake the header. That is
+acceptable: the goal is protecting the bill and bandwidth from casual reuse.
+
+**If the site address changes** (for example a custom domain), add the new
+origin to `ALLOWED`, test, and publish — otherwise the photos are blocked on
+the new address.
+
+<details>
+<summary>Function code (cloudfront-js-2.0) — the live copy is in CloudFront → Functions</summary>
+
+```js
+// Hotlink protection for Joy Mountain product photos.
+// Runs at the CloudFront edge on every viewer request, before the cache.
+var ALLOWED = [
+  'https://main.d1uqn4wd2h771z.amplifyapp.com',
+  'http://localhost:3000'
+];
+
+function handler(event) {
+  var request = event.request;
+  var referer = request.headers.referer;
+
+  // No Referer: a direct visit, or a browser/extension that strips it.
+  // Allow, so real visitors are never shown broken images.
+  if (!referer) return request;
+
+  var value = referer.value;
+  for (var i = 0; i < ALLOWED.length; i++) {
+    var origin = ALLOWED[i];
+    // Exact origin, followed by "/" or nothing, so a look-alike such as
+    // "https://main.d1uqn4wd2h771z.amplifyapp.com.evil.example" is rejected.
+    if (value === origin || value.indexOf(origin + '/') === 0) return request;
+  }
+
+  return { statusCode: 403, statusDescription: 'Forbidden' };
+}
+```
+
+</details>
+
+**Changing it:** CloudFront → Functions → `joy-mountain-hotlink` → **Build**
+(edit, then **Save changes**) → **Test** (a viewer request with a `referer`
+header, once with an allowed and once with another site) → **Publish**. The
+published version goes live on the distribution within a few minutes. Always
+test after saving: an unsaved edit tests the old code.
 
 ### Replacing or adding a photo
 
@@ -129,6 +243,14 @@ and that URLs, `..` and other tricks are rejected. To check the AWS side:
 | Second request for the same photo | `x-cache: Hit from cloudfront` |
 | `http://` address | `301` redirect to `https://` |
 | `PUT` / `DELETE` / `POST` | `403` |
+| Photo with `Referer` of the live site, of `localhost:3000`, or none | `200` |
+| Photo with `Referer` of any other site | `403` |
+
+For example:
+
+```
+curl -s -o /dev/null -w "%{http_code}\n" -H "Referer: https://evil.example/" <photo URL>
+```
 
 ### Cost
 
@@ -150,11 +272,16 @@ cent. Check current AWS pricing before changing anything.
   name. Use a new versioned name instead.
 - **Direct S3 link works for someone:** it shouldn't — check Block Public Access
   is still on and the bucket policy hasn't been widened.
+- **Photos broken on the live site but fine when opened directly:** the hotlink
+  function is blocking the site's own address — check it is in `ALLOWED`
+  exactly (`https://`, no trailing slash) and that the function was published.
 
 ### Cleanup
 
-1. CloudFront: **Disable** the distribution, wait for it to finish deploying,
+1. CloudFront → Functions → `joy-mountain-hotlink` → **Publish** tab → remove
+   the distribution association, then delete the function.
+2. CloudFront: **Disable** the distribution, wait for it to finish deploying,
    then **Delete** it.
-2. S3: empty the image bucket, then delete it.
-3. Check **WAF & Shield → Protection packs (web ACLs)** is empty.
-4. Point `js/config.js` elsewhere or revert the product image paths.
+3. S3: empty the image bucket, then delete it.
+4. Check **WAF & Shield → Protection packs (web ACLs)** is empty.
+5. Point `js/config.js` elsewhere or revert the product image paths.
