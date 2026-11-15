@@ -16,3 +16,6 @@ aws-exports.js
 .DS_Store
 Thumbs.db
 *.log
+
+# Amplify build output (created during deploys; never commit)
+dist/

@@ -1,0 +1,18 @@
+# AWS Amplify Hosting build settings.
+#
+# The site has no build step, but publishing the repository root would also
+# expose README.md, docs/, tests/ and package.json to visitors. Instead, copy
+# only the files the website needs into dist/ and publish that folder.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - rm -rf dist
+        - mkdir dist
+        - cp *.html dist/
+        - cp -r css js images dist/
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
