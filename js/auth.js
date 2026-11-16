@@ -273,28 +273,44 @@ export async function signOut() {
   }
 }
 
+/** Cognito group whose members may manage products. */
+const ADMIN_GROUP = 'admin';
+
 /**
- * @returns {Promise<{email: string, name: string}|null>} the signed-in user.
+ * @returns {Promise<{email: string, name: string, isAdmin: boolean}|null>}
+ *   the signed-in user.
  *
  * Both modes return the SAME shape. Cognito's own getCurrentUser() gives
  * back { username, userId } with no name on it, so the Cognito branch
  * fetches the attributes too — otherwise the greeting in inventory.js
  * renders "undefined".
+ *
+ * isAdmin comes from the "cognito:groups" claim in the ID token. A token
+ * issued before the user was added to the group doesn't list it, so after
+ * adding someone to "admin" they must sign out and back in.
  */
 export async function getCurrentUser() {
   if (AUTH_MODE === 'local') {
     try {
-      return JSON.parse(sessionStorage.getItem(SESSION_KEY));
+      const user = JSON.parse(sessionStorage.getItem(SESSION_KEY));
+      // Offline development mode has no groups; treat the user as admin.
+      return user && { ...user, isAdmin: true };
     } catch {
       return null;
     }
   }
 
-  const { getCurrentUser: amplifyCurrentUser, fetchUserAttributes } = await import('aws-amplify/auth');
+  const { getCurrentUser: amplifyCurrentUser, fetchUserAttributes, fetchAuthSession } = await import('aws-amplify/auth');
   try {
     const { username } = await amplifyCurrentUser();
     const attributes = await fetchUserAttributes();
-    return { email: attributes.email ?? username, name: attributes.name ?? '' };
+    const session = await fetchAuthSession();
+    const groups = session.tokens?.idToken?.payload?.['cognito:groups'];
+    return {
+      email: attributes.email ?? username,
+      name: attributes.name ?? '',
+      isAdmin: Array.isArray(groups) && groups.includes(ADMIN_GROUP),
+    };
   } catch {
     return null;   // not signed in, or the session expired
   }
@@ -312,6 +328,24 @@ export async function getCurrentUser() {
 export async function requireAuth(redirectTo = 'index.html') {
   const user = await getCurrentUser();
   if (!user) {
+    window.location.replace(redirectTo);
+    return null;
+  }
+  return user;
+}
+
+/**
+ * Page guard for admin-only pages (manage.html). Signed-out visitors go to
+ * sign-in; signed-in users outside the "admin" group go to the inventory.
+ *
+ * NOTE: like requireAuth, this runs in the browser, so it is a convenience,
+ * not a security boundary. That is acceptable while product edits only touch
+ * the editor's own browser storage. Once products are shared (Stage 3), the
+ * API must check the "admin" group itself before accepting any change.
+ */
+export async function requireAdmin(redirectTo = 'inventory.html') {
+  const user = await requireAuth();
+  if (user && !user.isAdmin) {
     window.location.replace(redirectTo);
     return null;
   }

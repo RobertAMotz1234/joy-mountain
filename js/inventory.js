@@ -17,6 +17,9 @@ const user = await requireAuth();   // bounces to index.html if signed out
 if (user) {
   document.getElementById('user-greeting').textContent =
     `Signed in as ${user.name || user.email}`;
+  // Only admins get the link. Convenience only: the real check moves to the
+  // server in Stage 3 (see requireAdmin in auth.js).
+  document.getElementById('manage-link').hidden = !user.isAdmin;
 }
 
 document.getElementById('signout-btn').addEventListener('click', async () => {

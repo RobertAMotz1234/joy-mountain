@@ -1,7 +1,8 @@
-import { requireAuth, signOut } from './auth.js';
+import { requireAdmin, signOut } from './auth.js';
 import { loadProducts, saveProducts, originalProducts } from './product-store.js';
 
-const user = await requireAuth();
+// Signed-out visitors go to sign-in; signed-in non-admins go to the inventory.
+const user = await requireAdmin();
 if (user) init();
 
 function init() {

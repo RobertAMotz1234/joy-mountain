@@ -28,7 +28,9 @@
     </div>
     <div class="topbar-right">
       <span id="user-greeting" class="greeting"></span>
-      <a href="manage.html">Manage products</a>
+      <!-- Hidden until inventory.js confirms the user is in the admin group,
+           so it never flashes on screen for anyone else. -->
+      <a href="manage.html" id="manage-link" hidden>Manage products</a>
       <button type="button" id="signout-btn" class="btn-ghost">Sign out</button>
     </div>
   </header>

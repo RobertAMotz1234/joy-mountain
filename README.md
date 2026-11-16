@@ -35,7 +35,7 @@ amplify.yml       AWS Amplify Hosting build settings (what gets published)
 
 ## Demo product editor
 
-Sign in, open Inventory, then choose **Manage products**. Add, edit, or delete sample products; use **Restore original samples** to return to the six starter items. Deletes and restoration ask for confirmation. Cancel or Escape closes an editor without saving.
+Sign in with an account in the Cognito **`admin`** group, open Inventory, then choose **Manage products** (other accounts don't see the link, and opening `manage.html` sends them back to the inventory). Add, edit, or delete sample products; use **Restore original samples** to return to the six starter items. Deletes and restoration ask for confirmation. Cancel or Escape closes an editor without saving.
 
 Changes are stored under `jm_demo_inventory_v1` in this browser's localStorage on the same site address. They survive reloads but are not shared across browsers/devices, and clearing site data removes them. Everyone who signs in on this browser shares this demo inventory. This is a demo management tool, not a production admin permission system.
 
@@ -66,12 +66,17 @@ Static HTML/CSS/JS, no build step. No backend of its own yet.
 - Six fictional demo products include sample prices, descriptions, categories, ingredients/materials, and stock states, each with a stock photo served from CloudFront (see **Product images** below). The inventory page, cards, and detail dialog label the products as demos. To replace one, edit its record in `js/data/items.js` and set `isDemo: false`. Remove the page-wide demo notice only once the inventory is real.
 - If you used the editor before the photos were added, your browser still holds the old copy with placeholder paths. Choose **Manage products → Restore original samples** once to see the photos.
 - **Hosted on AWS Amplify** (see **Hosting** below).
-- **Not yet done:** product data is not in a database, and the Manage page is
-  not limited to admins — any account that signs up can open it. That is
-  harmless for now because edits stay in that person's own browser, but it
-  must be fixed before the product list is shared. Both are Stage 3 (API
-  Gateway + Lambda + DynamoDB, with an `admin` Cognito group checked
-  server-side; hiding the link in the page would not be enough on its own).
+- **Admins only (browser-side for now).** Only members of the Cognito group
+  **`admin`** see **Manage products**; `requireAdmin()` in `auth.js` sends
+  anyone else from `manage.html` back to the inventory. It reads the
+  `cognito:groups` claim in the ID token, so **after adding someone to
+  `admin`, they must sign out and back in** to get a token that lists it. To
+  add or remove an admin: Cognito → the user pool → Groups → `admin`.
+- **Not yet done:** this check runs in the browser, so it keeps people away
+  from the page but is not a security boundary. That is harmless for now
+  because edits stay in the editor's own browser. Before the product list is
+  shared it must be enforced on a server: Stage 3 (API Gateway + Lambda +
+  DynamoDB, with the API itself checking the `admin` group before any change).
 
 Remaining work and build order: `docs/inventory-spec.md`
 
