@@ -2,6 +2,9 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: Joy Mountain Stage 3 - shared product data and an admin-only API
 
 Resources:
+  # ---------------------------------------------------------------------------
+  # Layer 1: the product table
+  # ---------------------------------------------------------------------------
   ProductsTable:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain
@@ -19,6 +22,246 @@ Resources:
         - Key: Project
           Value: joy-mountain
 
+  # ---------------------------------------------------------------------------
+  # Layer 2: log groups (kept 14 days instead of forever)
+  # ---------------------------------------------------------------------------
+  ListProductsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/joy-mountain-list-products
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: joy-mountain
+
+  SaveProductLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/joy-mountain-save-product
+      RetentionInDays: 14
+      Tags:
+        - Key: Project
+          Value: joy-mountain
+
+  # ---------------------------------------------------------------------------
+  # Layer 2: one IAM role per function (least privilege)
+  # ---------------------------------------------------------------------------
+  # Read role: may only scan the products table and write its own logs.
+  ListProductsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Joy Mountain - lets the list function read the products table
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-products-table
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:Scan
+                Resource: !GetAtt ProductsTable.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ListProductsLogGroup.Arn
+      Tags:
+        - Key: Project
+          Value: joy-mountain
+
+  # Write role: may only put or delete single items in the products table
+  # and write its own logs. It cannot read the whole table.
+  SaveProductRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Joy Mountain - lets the save function add, change and delete products
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: write-products-table
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:DeleteItem
+                Resource: !GetAtt ProductsTable.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt SaveProductLogGroup.Arn
+      Tags:
+        - Key: Project
+          Value: joy-mountain
+
+  # ---------------------------------------------------------------------------
+  # Layer 2: the Lambda functions
+  # ---------------------------------------------------------------------------
+  # GET /products (Layer 3) - any signed-in user.
+  ListProductsFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: joy-mountain-list-products
+      Description: Returns every Joy Mountain product
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Handler: index.handler
+      Role: !GetAtt ListProductsRole.Arn
+      MemorySize: 128
+      Timeout: 5
+      LoggingConfig:
+        LogGroup: !Ref ListProductsLogGroup
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ProductsTable
+      Tags:
+        - Key: Project
+          Value: joy-mountain
+      Code:
+        ZipFile: |
+          const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+          const { DynamoDBDocumentClient, ScanCommand } = require('@aws-sdk/lib-dynamodb');
+
+          const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+
+          exports.handler = async () => {
+            // A Scan reads the whole table. Fine for a handful of products;
+            // a large catalogue would use Query with a key instead.
+            const items = [];
+            let ExclusiveStartKey;
+            do {
+              const page = await db.send(new ScanCommand({
+                TableName: process.env.TABLE_NAME,
+                ExclusiveStartKey,
+              }));
+              items.push(...page.Items);
+              ExclusiveStartKey = page.LastEvaluatedKey;
+            } while (ExclusiveStartKey);
+
+            return {
+              statusCode: 200,
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ items }),
+            };
+          };
+
+  # PUT and DELETE /products/{id} (Layer 3) - admins only. The function checks
+  # the "admin" group itself, so it is safe even if a route is misconfigured.
+  SaveProductFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: joy-mountain-save-product
+      Description: Adds, changes or deletes one Joy Mountain product (admins only)
+      Runtime: nodejs22.x
+      Architectures:
+        - arm64
+      Handler: index.handler
+      Role: !GetAtt SaveProductRole.Arn
+      MemorySize: 128
+      Timeout: 5
+      LoggingConfig:
+        LogGroup: !Ref SaveProductLogGroup
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ProductsTable
+      Tags:
+        - Key: Project
+          Value: joy-mountain
+      Code:
+        ZipFile: |
+          const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+          const { DynamoDBDocumentClient, PutCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
+
+          const db = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+          const TABLE = process.env.TABLE_NAME;
+          const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+          const IMAGE = /^(?:images\/[a-zA-Z0-9_-]+\.(?:svg|png|jpe?g|webp)|products\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*-v\d+\.webp)$/;
+          const MAX_BODY = 20000;
+
+          const reply = (statusCode, body) => ({
+            statusCode,
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+
+          // Groups from the signed-in user's Cognito token, as passed on by
+          // API Gateway's JWT authorizer. It may arrive as a list or as a
+          // string such as "[admin editors]".
+          function groupsOf(event) {
+            const raw = event.requestContext?.authorizer?.jwt?.claims?.['cognito:groups'];
+            if (Array.isArray(raw)) return raw;
+            if (typeof raw === 'string') {
+              return raw.replace(/^\[|\]$/g, '').split(/[\s,]+/).filter(Boolean);
+            }
+            return [];
+          }
+
+          // Server-side checks: never trust what the browser sends.
+          function problemWith(product, id) {
+            if (!product || typeof product !== 'object' || Array.isArray(product)) return 'Body must be a JSON object.';
+            if (product.id !== id) return 'The id in the body must match the id in the address.';
+            if (typeof product.name !== 'string' || !product.name.trim() || product.name.length > 100) return 'Name is required (up to 100 characters).';
+            if (typeof product.price !== 'number' || !Number.isFinite(product.price) || product.price < 0 || product.price > 99999.99) return 'Price must be between 0 and 99999.99.';
+            if (!['homegrown', 'handmade', 'local'].includes(product.category)) return 'Unknown category.';
+            if (!['in_stock', 'low', 'out_of_stock'].includes(product.availability)) return 'Unknown availability.';
+            if (typeof product.image !== 'string' || !IMAGE.test(product.image)) return 'Invalid image path.';
+            return null;
+          }
+
+          exports.handler = async (event) => {
+            if (!groupsOf(event).includes('admin')) {
+              return reply(403, { message: 'Only admins can change products.' });
+            }
+
+            const id = event.pathParameters?.id;
+            if (typeof id !== 'string' || id.length > 100 || !ID.test(id)) {
+              return reply(400, { message: 'Invalid product id.' });
+            }
+
+            const method = event.requestContext?.http?.method;
+
+            if (method === 'DELETE') {
+              await db.send(new DeleteCommand({ TableName: TABLE, Key: { id } }));
+              return reply(200, { deleted: id });
+            }
+
+            if (method === 'PUT') {
+              let product;
+              try {
+                const text = event.isBase64Encoded
+                  ? Buffer.from(event.body, 'base64').toString('utf8')
+                  : event.body;
+                if (typeof text !== 'string' || text.length > MAX_BODY) {
+                  return reply(400, { message: 'Body is missing or too large.' });
+                }
+                product = JSON.parse(text);
+              } catch {
+                return reply(400, { message: 'Body must be valid JSON.' });
+              }
+              const problem = problemWith(product, id);
+              if (problem) return reply(400, { message: problem });
+
+              await db.send(new PutCommand({ TableName: TABLE, Item: product }));
+              return reply(200, { saved: id });
+            }
+
+            return reply(405, { message: 'Method not allowed.' });
+          };
+
 Outputs:
   ProductsTableName:
     Description: Name of the products table
@@ -26,3 +269,9 @@ Outputs:
   ProductsTableArn:
     Description: ARN of the products table, used later to limit the Lambda role to this table only
     Value: !GetAtt ProductsTable.Arn
+  ListProductsFunctionName:
+    Description: Lambda function that returns every product
+    Value: !Ref ListProductsFunction
+  SaveProductFunctionName:
+    Description: Lambda function that saves or deletes one product (admins only)
+    Value: !Ref SaveProductFunction
