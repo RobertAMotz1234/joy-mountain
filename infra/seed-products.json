@@ -1,0 +1,358 @@
+{
+  "joy-mountain-products": [
+    {
+      "PutRequest": {
+        "Item": {
+          "id": {
+            "S": "mountain-honey"
+          },
+          "name": {
+            "S": "Mountain Wildflower Honey"
+          },
+          "shortDescription": {
+            "S": "Golden honey for tea and toast"
+          },
+          "price": {
+            "N": "12"
+          },
+          "image": {
+            "S": "products/mountain-honey/main-v1.webp"
+          },
+          "availability": {
+            "S": "in_stock"
+          },
+          "fullDescription": {
+            "S": "A sample wildflower honey with a mellow floral flavor, packaged in a reusable glass jar."
+          },
+          "size": {
+            "S": "16 oz jar"
+          },
+          "category": {
+            "S": "homegrown"
+          },
+          "origin": {
+            "S": "Sample mountain apiary"
+          },
+          "ingredients": {
+            "L": [
+              {
+                "S": "Wildflower honey"
+              }
+            ]
+          },
+          "images": {
+            "L": []
+          },
+          "isDemo": {
+            "BOOL": true
+          },
+          "notes": {
+            "S": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "id": {
+            "S": "goat-milk-soap"
+          },
+          "name": {
+            "S": "Lavender Oatmeal Soap"
+          },
+          "shortDescription": {
+            "S": "A lavender-scented everyday soap bar"
+          },
+          "price": {
+            "N": "7.5"
+          },
+          "image": {
+            "S": "products/goat-milk-soap/main-v1.webp"
+          },
+          "availability": {
+            "S": "in_stock"
+          },
+          "fullDescription": {
+            "S": "A sample soap bar with a soft lavender scent and finely ground oatmeal."
+          },
+          "size": {
+            "S": "4.5 oz bar"
+          },
+          "category": {
+            "S": "handmade"
+          },
+          "origin": {
+            "S": "Sample farm workshop"
+          },
+          "ingredients": {
+            "L": [
+              {
+                "S": "Goat milk"
+              },
+              {
+                "S": "Olive oil"
+              },
+              {
+                "S": "Coconut oil"
+              },
+              {
+                "S": "Sodium hydroxide"
+              },
+              {
+                "S": "Lavender essential oil"
+              },
+              {
+                "S": "Oatmeal"
+              }
+            ]
+          },
+          "images": {
+            "L": []
+          },
+          "isDemo": {
+            "BOOL": true
+          },
+          "notes": {
+            "S": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "id": {
+            "S": "apple-butter"
+          },
+          "name": {
+            "S": "Cinnamon Apple Butter"
+          },
+          "shortDescription": {
+            "S": "A spiced apple spread for breakfast"
+          },
+          "price": {
+            "N": "9"
+          },
+          "image": {
+            "S": "products/apple-butter/main-v1.webp"
+          },
+          "availability": {
+            "S": "low"
+          },
+          "fullDescription": {
+            "S": "A sample apple spread with cinnamon and cloves, ideal for serving with toast, biscuits, or pancakes."
+          },
+          "size": {
+            "S": "12 oz jar"
+          },
+          "category": {
+            "S": "homegrown"
+          },
+          "origin": {
+            "S": "Sample hillside orchard"
+          },
+          "ingredients": {
+            "L": [
+              {
+                "S": "Apples"
+              },
+              {
+                "S": "Sugar"
+              },
+              {
+                "S": "Cinnamon"
+              },
+              {
+                "S": "Cloves"
+              },
+              {
+                "S": "Lemon juice"
+              }
+            ]
+          },
+          "images": {
+            "L": []
+          },
+          "isDemo": {
+            "BOOL": true
+          },
+          "notes": {
+            "S": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "id": {
+            "S": "beeswax-candles"
+          },
+          "name": {
+            "S": "Beeswax Taper Candles"
+          },
+          "shortDescription": {
+            "S": "Two warm-toned table candles"
+          },
+          "price": {
+            "N": "16"
+          },
+          "image": {
+            "S": "products/beeswax-candles/main-v1.webp"
+          },
+          "availability": {
+            "S": "in_stock"
+          },
+          "fullDescription": {
+            "S": "A sample pair of beeswax tapers with cotton wicks, designed for a simple dinner-table setting."
+          },
+          "size": {
+            "S": "Pair of 10-inch tapers"
+          },
+          "category": {
+            "S": "handmade"
+          },
+          "origin": {
+            "S": "Sample candle workshop"
+          },
+          "ingredients": {
+            "L": [
+              {
+                "S": "Beeswax"
+              },
+              {
+                "S": "Cotton wick"
+              }
+            ]
+          },
+          "images": {
+            "L": []
+          },
+          "isDemo": {
+            "BOOL": true
+          },
+          "notes": {
+            "S": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "id": {
+            "S": "herb-salt"
+          },
+          "name": {
+            "S": "Rosemary Garden Salt"
+          },
+          "shortDescription": {
+            "S": "A savory blend for roasted vegetables"
+          },
+          "price": {
+            "N": "6"
+          },
+          "image": {
+            "S": "products/herb-salt/main-v1.webp"
+          },
+          "availability": {
+            "S": "out_of_stock"
+          },
+          "fullDescription": {
+            "S": "A sample seasoning blend of sea salt, rosemary, thyme, and garlic, packed in a small pantry tin."
+          },
+          "size": {
+            "S": "4 oz tin"
+          },
+          "category": {
+            "S": "homegrown"
+          },
+          "origin": {
+            "S": "Sample kitchen garden"
+          },
+          "ingredients": {
+            "L": [
+              {
+                "S": "Sea salt"
+              },
+              {
+                "S": "Rosemary"
+              },
+              {
+                "S": "Thyme"
+              },
+              {
+                "S": "Sage"
+              },
+              {
+                "S": "Garlic"
+              }
+            ]
+          },
+          "images": {
+            "L": []
+          },
+          "isDemo": {
+            "BOOL": true
+          },
+          "notes": {
+            "S": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
+          }
+        }
+      }
+    },
+    {
+      "PutRequest": {
+        "Item": {
+          "id": {
+            "S": "wool-dryer-balls"
+          },
+          "name": {
+            "S": "Natural Wool Dryer Balls"
+          },
+          "shortDescription": {
+            "S": "Three reusable wool laundry balls"
+          },
+          "price": {
+            "N": "14"
+          },
+          "image": {
+            "S": "products/wool-dryer-balls/main-v1.webp"
+          },
+          "availability": {
+            "S": "in_stock"
+          },
+          "fullDescription": {
+            "S": "A sample set of undyed wool balls for a laundry-room product display."
+          },
+          "size": {
+            "S": "Set of 3"
+          },
+          "category": {
+            "S": "handmade"
+          },
+          "origin": {
+            "S": "Sample local fiber studio"
+          },
+          "ingredients": {
+            "L": [
+              {
+                "S": "Wool"
+              }
+            ]
+          },
+          "images": {
+            "L": []
+          },
+          "isDemo": {
+            "BOOL": true
+          },
+          "notes": {
+            "S": "Demo product only. Description, price, ingredients, origin, and availability are fictional; this item is not available to purchase."
+          }
+        }
+      }
+    }
+  ]
+}
