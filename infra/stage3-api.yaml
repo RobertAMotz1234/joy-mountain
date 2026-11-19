@@ -262,6 +262,129 @@ Resources:
             return reply(405, { message: 'Method not allowed.' });
           };
 
+  # ---------------------------------------------------------------------------
+  # Layer 3: the HTTP API in front of the functions
+  # ---------------------------------------------------------------------------
+  # The web address the website calls. CORS lets only the live site and local
+  # development call it from a browser.
+  ProductsApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: joy-mountain-api
+      Description: Joy Mountain product API, protected by Cognito sign-in
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins:
+          - https://main.d1uqn4wd2h771z.amplifyapp.com
+          - http://localhost:3000
+        AllowMethods:
+          - GET
+          - PUT
+          - DELETE
+        AllowHeaders:
+          - authorization
+          - content-type
+        MaxAge: 3600
+      Tags:
+        Project: joy-mountain
+
+  # The bouncer: every route requires a valid token issued by the Joy Mountain
+  # user pool for the Joy Mountain web app. No token, a fake token or an
+  # expired one is refused with 401 before any Lambda function runs.
+  CognitoAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref ProductsApi
+      Name: cognito-jwt
+      AuthorizerType: JWT
+      IdentitySource:
+        - $request.header.Authorization
+      JwtConfiguration:
+        Issuer: https://cognito-idp.us-east-2.amazonaws.com/us-east-2_RoosFg8TI
+        Audience:
+          - 349i3o0imnl2tld0brm3encecj
+
+  # Connections from the API to each function ("proxy" = pass the whole
+  # request through and return the function's answer as-is).
+  ListProductsIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref ProductsApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt ListProductsFunction.Arn
+      PayloadFormatVersion: '2.0'
+
+  SaveProductIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref ProductsApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt SaveProductFunction.Arn
+      PayloadFormatVersion: '2.0'
+
+  # Routes: which address + method goes to which function. All need sign-in;
+  # the save function also checks for the "admin" group itself.
+  ListProductsRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref ProductsApi
+      RouteKey: 'GET /products'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+      Target: !Sub integrations/${ListProductsIntegration}
+
+  PutProductRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref ProductsApi
+      RouteKey: 'PUT /products/{id}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+      Target: !Sub integrations/${SaveProductIntegration}
+
+  DeleteProductRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref ProductsApi
+      RouteKey: 'DELETE /products/{id}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+      Target: !Sub integrations/${SaveProductIntegration}
+
+  # The live version of the API. Changes deploy automatically, and throttling
+  # caps traffic so a runaway script can't run up a bill (extra requests get
+  # HTTP 429 Too Many Requests).
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref ProductsApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+      Tags:
+        Project: joy-mountain
+
+  # Resource-based permissions: allow THIS API, and only on its own routes,
+  # to call each function. (The roles in Layer 2 say what a function may do;
+  # these say who may call it.)
+  ListProductsInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ListProductsFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApi}/*/GET/products
+
+  SaveProductInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SaveProductFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApi}/*/*/products/*
+
 Outputs:
   ProductsTableName:
     Description: Name of the products table
@@ -275,3 +398,6 @@ Outputs:
   SaveProductFunctionName:
     Description: Lambda function that saves or deletes one product (admins only)
     Value: !Ref SaveProductFunction
+  ApiUrl:
+    Description: Base address of the product API (not a secret; every route needs a Cognito token)
+    Value: !GetAtt ProductsApi.ApiEndpoint
