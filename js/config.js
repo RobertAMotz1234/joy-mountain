@@ -12,3 +12,12 @@
  */
 
 export const IMAGE_BASE_URL = 'https://do338ya2jlnwt.cloudfront.net';
+
+/*
+ * API_BASE_URL is the product API (API Gateway, stack "joy-mountain-api",
+ * output "ApiUrl"). Also not a secret: every route refuses requests that
+ * don't carry a valid Cognito sign-in token, and only members of the "admin"
+ * group can change products. Its CORS settings accept calls only from the
+ * live site and http://localhost:3000.
+ */
+export const API_BASE_URL = 'https://iriyofo2td.execute-api.us-east-2.amazonaws.com';

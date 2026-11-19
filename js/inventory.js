@@ -3,23 +3,25 @@
  */
 
 import { requireAuth, signOut } from './auth.js';
-import { loadProducts } from './product-store.js';
+import { getProducts } from './product-source.js';
 import { IMAGE_BASE_URL } from './config.js';
-
-let items = [];
-try { items = loadProducts().items; }
-catch (error) { document.getElementById('inventory-error').textContent = error.message; }
 
 /* ---------- page setup ---------- */
 
 const user = await requireAuth();   // bounces to index.html if signed out
 
+let items = [];
+
 if (user) {
   document.getElementById('user-greeting').textContent =
     `Signed in as ${user.name || user.email}`;
-  // Only admins get the link. Convenience only: the real check moves to the
-  // server in Stage 3 (see requireAdmin in auth.js).
+  // Only admins get the link. This only tidies the page: the product API
+  // itself refuses changes from anyone outside the "admin" group.
   document.getElementById('manage-link').hidden = !user.isAdmin;
+
+  // The shared product list, from the API (needs the sign-in above).
+  try { items = await getProducts(); }
+  catch (error) { document.getElementById('inventory-error').textContent = error.message; }
 }
 
 document.getElementById('signout-btn').addEventListener('click', async () => {

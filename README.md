@@ -26,9 +26,12 @@ inventory.html    product grid + detail modal
 manage.html       demo product editor
 css/styles.css    all styling; CSS custom properties at the top
 js/auth.js        the only file that knows HOW auth happens
-js/config.js      non-secret settings: the CloudFront image address
+js/config.js      non-secret settings: the CloudFront image address, the API address
+js/product-source.js  gets/saves products: the API (real sign-in) or browser storage (offline mode)
+js/product-store.js   product validation + the offline browser-storage fallback
 js/inventory.js   builds the cards, drives the detail dialog
-js/data/items.js  product data (hardcoded for now)
+js/data/items.js  the six original sample products (also loaded into DynamoDB)
+infra/            CloudFormation template for the backend + DynamoDB seed data
 docs/             build specs
 amplify.yml       AWS Amplify Hosting build settings (what gets published)
 ```
@@ -37,15 +40,15 @@ amplify.yml       AWS Amplify Hosting build settings (what gets published)
 
 Sign in with an account in the Cognito **`admin`** group, open Inventory, then choose **Manage products** (other accounts don't see the link, and opening `manage.html` sends them back to the inventory). Add, edit, or delete sample products; use **Restore original samples** to return to the six starter items. Deletes and restoration ask for confirmation. Cancel or Escape closes an editor without saving.
 
-Changes are stored under `jm_demo_inventory_v1` in this browser's localStorage on the same site address. They survive reloads but are not shared across browsers/devices, and clearing site data removes them. Everyone who signs in on this browser shares this demo inventory. This is a demo management tool, not a production admin permission system.
+Changes are saved to the shared product list in DynamoDB through the product API (see **Backend** below), so every visitor sees them on every device. **Restore original samples** resets that shared list for everyone. Products are shown sorted by name.
 
-The editor validates product fields, prices, categories, and sample stock levels. An image path is either a photo in the image bucket (for example `products/mountain-honey/main-v1.webp`) or a file in this site's `images/` folder; a blank path uses the placeholder. Full URLs, `..`, and anything else are rejected. Missing images fall back to the placeholder. No upload service is connected. A storage failure or conflicting change from another tab is reported instead of claiming a save succeeded.
+The editor validates product fields, prices, categories, and sample stock levels, and the save function checks them again on the server. An image path is either a photo in the image bucket (for example `products/mountain-honey/main-v1.webp`) or a file in this site's `images/` folder; a blank path uses the placeholder. Full URLs, `..`, and anything else are rejected. Missing images fall back to the placeholder. No upload service is connected. Failures are reported in plain words instead of claiming a save succeeded: an expired session, "only admins can change products" (403), too many requests (429), or the service being unreachable.
 
-Run `node tests/product-store.test.mjs` for persistence/validation checks.
+Run `npm test` for validation and offline-storage checks.
 
 ## Implementation status
 
-Static HTML/CSS/JS, no build step. No backend of its own yet.
+Static HTML/CSS/JS, no build step, with a serverless backend for products.
 
 - **Accounts are real: Amazon Cognito.** `AUTH_MODE = 'cognito'` in `js/auth.js`.
   User pool `us-east-2_RoosFg8TI` in **us-east-2 (Ohio)** — the AWS project is
@@ -62,23 +65,97 @@ Static HTML/CSS/JS, no build step. No backend of its own yet.
 - **Offline fallback:** `AUTH_MODE = 'local'` still works with no network. It keeps
   accounts in localStorage, SHA-256 hashed with no salt. Development only —
   never deploy this way. The local confirmation code is `123456`.
-- **Starter inventory** is in `js/data/items.js`; the editor stores a browser-local copy through `js/product-store.js`.
+- **Products live in DynamoDB**, reached through the product API (see **Backend**). `js/data/items.js` holds the six original samples, used to seed the table and by **Restore original samples**. In offline `local` mode the pages use a browser-storage copy instead.
 - Six fictional demo products include sample prices, descriptions, categories, ingredients/materials, and stock states, each with a stock photo served from CloudFront (see **Product images** below). The inventory page, cards, and detail dialog label the products as demos. To replace one, edit its record in `js/data/items.js` and set `isDemo: false`. Remove the page-wide demo notice only once the inventory is real.
-- If you used the editor before the photos were added, your browser still holds the old copy with placeholder paths. Choose **Manage products → Restore original samples** once to see the photos.
 - **Hosted on AWS Amplify** (see **Hosting** below).
-- **Admins only (browser-side for now).** Only members of the Cognito group
-  **`admin`** see **Manage products**; `requireAdmin()` in `auth.js` sends
-  anyone else from `manage.html` back to the inventory. It reads the
-  `cognito:groups` claim in the ID token, so **after adding someone to
+- **Admins only, enforced by the server.** Only members of the Cognito group
+  **`admin`** can change products: the save function reads the
+  `cognito:groups` claim from the verified token and refuses everyone else
+  with `403`. The page also hides **Manage products** from non-admins and
+  sends them from `manage.html` back to the inventory, but that is only
+  tidiness — the server makes the decision. **After adding someone to
   `admin`, they must sign out and back in** to get a token that lists it. To
   add or remove an admin: Cognito → the user pool → Groups → `admin`.
-- **Not yet done:** this check runs in the browser, so it keeps people away
-  from the page but is not a security boundary. That is harmless for now
-  because edits stay in the editor's own browser. Before the product list is
-  shared it must be enforced on a server: Stage 3 (API Gateway + Lambda +
-  DynamoDB, with the API itself checking the `admin` group before any change).
 
 Remaining work and build order: `docs/inventory-spec.md`
+
+## Backend: products API (serverless, CloudFormation)
+
+```
+Browser ──HTTPS + Cognito ID token──▶ API Gateway (HTTP API) ──▶ Lambda ──▶ DynamoDB
+                                       1. token valid?  no → 401      2. admin?  no → 403
+                                       CORS: live site + localhost     (save function only)
+                                       throttle: 5 req/s, burst 10 → 429
+```
+
+Everything is defined in **`infra/stage3-api.yaml`** and deployed as the
+CloudFormation stack **`joy-mountain-api`** in us-east-2. Nothing was built by
+hand in the console.
+
+| Piece | What it does |
+|---|---|
+| DynamoDB table `joy-mountain-products` | The shared product list. Partition key `id`. On-demand billing ($0 when idle), encrypted at rest. `DeletionPolicy: Retain`, so deleting the stack keeps the data |
+| Lambda `joy-mountain-list-products` | `GET /products` — returns every product (paginated Scan) |
+| Lambda `joy-mountain-save-product` | `PUT` / `DELETE /products/{id}` — **checks the `admin` group itself**, then validates the product (id, name, price, category, stock level, image path, size) before writing |
+| Two IAM roles, one per function | Least privilege: the list role may only `Scan` this table; the save role may only `PutItem`/`DeleteItem` on it. Each may write only to its own log group |
+| Log groups | 14-day retention instead of keeping logs forever |
+| HTTP API + JWT authorizer | Every route needs a valid ID token from this user pool for this app client; otherwise `401` before any function runs |
+| CORS | Browsers may call it only from the live site and `http://localhost:3000` |
+| `$default` stage | Auto-deploys; throttled to 5 requests/second (burst 10) so a runaway script can't run up a bill |
+| Lambda permissions | Only this API, on its own routes, may invoke the functions |
+
+**Defence in depth:** API Gateway checks *who you are* (signed in to Joy
+Mountain), the save function checks *what you may do* (admin). Hiding the
+Manage link in the page is only tidiness on top.
+
+### Changing the backend
+
+Edit `infra/stage3-api.yaml`, then CloudFormation → `joy-mountain-api` →
+**Update stack → Create a change set** → upload the file → tick the IAM
+acknowledgement. **Review the change set before executing:** check nothing
+you didn't intend is *Modify* / *Remove*, and that no resource shows
+**Replacement: True** (for the table that would mean losing data). Don't edit
+these resources in the console — that creates drift from the template.
+
+### Seed data
+
+`infra/seed-products.json` is the six samples in DynamoDB's JSON format. To
+load them (e.g. into a new table), in AWS CloudShell in us-east-2:
+
+```
+aws dynamodb batch-write-item --request-items file://seed-products.json
+aws dynamodb scan --table-name joy-mountain-products --select COUNT
+```
+
+Or simply use **Manage products → Restore original samples** as an admin.
+
+### Testing the backend
+
+| Check | Expected |
+|---|---|
+| `GET /products` with no token, a fake token or junk | `401` |
+| `PUT` / `DELETE /products/{id}` with no token | `401` |
+| Save as a signed-in non-admin | `403 Only admins can change products.` |
+| Save / delete as an admin | `200`, and the change shows in another browser |
+| Unknown route or `POST` | `404` |
+| CORS preflight from the live site or localhost:3000 | allowed; from any other site, no `access-control-allow-origin` |
+
+The functions can also be run on their own from the Lambda console with test
+events that imitate API Gateway's request (method, path id, and a
+`cognito:groups` claim of `[admin]` or `[]`).
+
+### Cost
+
+About $0 at portfolio traffic: Lambda and DynamoDB stay inside their
+always-free allowances, HTTP APIs cost about $1 per million requests, and
+logs are kept 14 days. Check current pricing before relying on it.
+
+### Cleanup
+
+1. CloudFormation → `joy-mountain-api` → **Delete**. This removes the API,
+   functions, roles and log groups.
+2. The table is **retained** on purpose: delete `joy-mountain-products` in
+   DynamoDB yourself if you really want the data gone.
 
 ## Hosting: AWS Amplify
 

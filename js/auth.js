@@ -317,6 +317,26 @@ export async function getCurrentUser() {
 }
 
 /**
+ * The signed-in user's Cognito ID token, for calling the product API, or
+ * null if there is no valid session. Amplify refreshes an expired token
+ * automatically while the refresh token is still valid.
+ *
+ * The ID token is used (not the access token) because the API's authorizer
+ * checks its "aud" claim against the app client ID, and it carries the
+ * "cognito:groups" claim the API uses to recognise admins.
+ */
+export async function getIdToken() {
+  if (AUTH_MODE === 'local') return null;
+  const { fetchAuthSession } = await import('aws-amplify/auth');
+  try {
+    const session = await fetchAuthSession();
+    return session.tokens?.idToken?.toString() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Page guard. Call at the top of any page that requires sign-in.
  *
  * NOTE: this is a convenience redirect, not a security boundary. A
