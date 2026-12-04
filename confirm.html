@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Confirm your email · Joy Mountain</title>
-  <!-- Mountain mark matching the ▲ logo, inline so there's no extra request. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6f5c'/%3E%3C/svg%3E">
+  <meta name="description" content="Enter the code we emailed you to finish creating your Joy Mountain account.">
+  <!-- Mountain mark matching the logo, inline so there's no extra request. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6a19'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <!-- AWS Amplify (Cognito sign-in), loaded from a CDN by js/auth.js.
        Pinned to an exact version so an upstream release can't change
@@ -23,7 +27,7 @@
 
   <main class="auth-card">
     <header class="auth-header">
-      <div class="logo" aria-hidden="true">▲</div>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 6 29 27H3Z"/></svg>
       <h1>Joy Mountain</h1>
       <p class="subtitle">Confirm your email</p>
     </header>
@@ -61,7 +65,7 @@
       </form>
 
       <p class="auth-footer">
-        Didn't get it? <button type="button" class="link-button" id="resend-btn">Resend code</button>
+        Didn’t get it? <button type="button" class="link-button" id="resend-btn">Resend code</button>
         <span class="resend-status" id="resend-status" role="status"></span>
       </p>
 

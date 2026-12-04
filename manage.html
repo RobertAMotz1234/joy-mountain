@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manage demo products · Joy Mountain</title>
-  <!-- Mountain mark matching the ▲ logo, inline so there's no extra request. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6f5c'/%3E%3C/svg%3E">
+  <meta name="description" content="Add, edit and remove Joy Mountain's demo products.">
+  <!-- Mountain mark matching the logo, inline so there's no extra request. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6a19'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <!-- AWS Amplify (Cognito sign-in), loaded from a CDN by js/auth.js.
        Pinned to an exact version so an upstream release can't change
@@ -21,7 +25,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-brand"><span class="logo" aria-hidden="true">▲</span> Faith on Joy Mountain</div>
+    <div class="topbar-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 6 29 27H3Z"/></svg> Joy Mountain</div>
     <div class="topbar-right"><a href="inventory.html">View inventory</a><button class="btn-ghost" id="signout-btn" type="button">Sign out</button></div>
   </header>
   <main class="page">

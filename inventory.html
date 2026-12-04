@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventory · Faith on Joy Mountain</title>
-  <!-- Mountain mark matching the ▲ logo, inline so there's no extra request. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6f5c'/%3E%3C/svg%3E">
+  <title>Inventory · Joy Mountain</title>
+  <meta name="description" content="Browse Joy Mountain's demo inventory of homegrown, handmade and locally produced goods.">
+  <!-- Mountain mark matching the logo, inline so there's no extra request. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%206%2029%2027H3Z'%20fill='%231f6a19'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <!-- AWS Amplify (Cognito sign-in), loaded from a CDN by js/auth.js.
        Pinned to an exact version so an upstream release can't change
@@ -23,8 +27,8 @@
 
   <header class="topbar">
     <div class="topbar-brand">
-      <span class="logo" aria-hidden="true">▲</span>
-      <span>Faith on Joy Mountain</span>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 6 29 27H3Z"/></svg>
+      <span>Joy Mountain</span>
     </div>
     <div class="topbar-right">
       <span id="user-greeting" class="greeting"></span>
@@ -37,7 +41,7 @@
 
   <main class="page">
     <h1>Inventory</h1>
-    <p class="demo-notice"><strong>Demo inventory</strong> — These sample products, prices, and stock levels are fictional. Nothing is available to purchase.</p>
+    <p class="demo-notice"><strong>Demo inventory.</strong> These sample products, prices, and stock levels are fictional. Nothing is available to purchase.</p>
     <p class="muted" id="item-count"></p>
     <p id="inventory-error" class="form-error" role="alert"></p>
 
@@ -55,7 +59,7 @@
   <template id="card-template">
     <article class="card">
       <div class="card-media">
-        <img class="card-image" alt="" loading="lazy">
+        <img class="card-image" src="images/placeholder.svg" alt="" loading="lazy">
         <span class="card-badge"></span>
       </div>
       <div class="card-body">
@@ -86,19 +90,19 @@
     One dialog gets reused and refilled for whichever card was clicked.
   -->
   <dialog id="detail-dialog" class="detail" aria-labelledby="detail-title">
-    <button type="button" class="detail-close" id="detail-close" aria-label="Close">&times;</button>
+    <button type="button" class="detail-close" id="detail-close" aria-label="Close"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
 
     <div class="detail-layout">
 
       <div class="detail-gallery">
-        <img class="detail-image" id="detail-image" alt="">
+        <img class="detail-image" id="detail-image" src="images/placeholder.svg" alt="">
         <div class="detail-thumbs" id="detail-thumbs"></div>
       </div>
 
       <div class="detail-info">
         <span class="detail-category" id="detail-category"></span>
         <h2 class="detail-title" id="detail-title"></h2>
-        <p class="muted" id="detail-demo" hidden>Demo product — sample price and availability. Not for sale.</p>
+        <p class="muted" id="detail-demo" hidden>Demo product: sample price and availability. Not for sale.</p>
 
         <div class="detail-meta">
           <span class="detail-price" id="detail-price"></span>
