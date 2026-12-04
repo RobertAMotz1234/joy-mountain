@@ -1,6 +1,59 @@
-# Faith on Joy Mountain
+# Joy Mountain
 
-Storefront for homegrown, handmade and locally produced goods.
+A demo storefront for homegrown, handmade and locally produced goods, built on a serverless AWS backend. Visitors sign up and sign in with Amazon Cognito, browse products loaded from DynamoDB through API Gateway and Lambda, and see photos served from a private S3 bucket through CloudFront. Admins manage the product list, and the server enforces who may change it.
+
+**Live site:** https://main.d1uqn4wd2h771z.amplifyapp.com (create an account to browse; the products are fictional demos)
+
+![The Joy Mountain storefront: a grid of product photos with names, prices and stock levels](docs/images/storefront.png)
+
+<details>
+<summary>More screenshots</summary>
+
+![Product detail dialog with photo, price, origin and ingredients](docs/images/product-detail.png)
+
+![Sign-in page](docs/images/sign-in.png)
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Visitor's browser]
+    subgraph AWS["AWS, us-east-2"]
+        AMP[Amplify Hosting<br/>static site]
+        COG[Cognito user pool<br/>sign-up, sign-in, admin group]
+        API[API Gateway HTTP API<br/>JWT authorizer, throttling]
+        L1[Lambda<br/>list products]
+        L2[Lambda<br/>save product, admin only]
+        DB[(DynamoDB<br/>products)]
+        CF[CloudFront<br/>hotlink function]
+        S3[(S3 bucket<br/>private photos)]
+    end
+    GH[GitHub repo] -- push to main --> AMP
+    U -- HTML, CSS, JS --> AMP
+    U -- SRP sign-in --> COG
+    U -- ID token --> API
+    API --> L1 --> DB
+    API --> L2 --> DB
+    U -- photos --> CF -- OAC --> S3
+```
+
+## What this project demonstrates
+
+| Area | How |
+|---|---|
+| Authentication | Cognito user pool with email sign-up, emailed verification code and an `admin` group; SPA client with no client secret, SRP sign-in |
+| Authorization | API Gateway JWT authorizer rejects unsigned requests with `401`; the save function checks the `admin` group itself and returns `403` (defence in depth) |
+| Least-privilege IAM | One role per Lambda: the list role may only `Scan`, the save role may only `PutItem`/`DeleteItem`, each on one table |
+| Infrastructure as code | The whole backend is one CloudFormation template (`infra/stage3-api.yaml`), changed only through reviewed change sets |
+| Private storage | S3 with Block Public Access, reachable only through CloudFront Origin Access Control |
+| Edge logic | A CloudFront Function blocks other sites from hotlinking the photos |
+| CI/CD | Every push to `main` redeploys through Amplify Hosting; `amplify.yml` publishes only the files the site needs |
+| Cost control | On-demand DynamoDB, API throttling, 14-day log retention and an AWS Budgets alert; about $0/month at portfolio traffic |
+| Front end | Plain HTML, CSS and ES modules with no build step; accessible dialogs, keyboard focus states and reduced-motion support |
+
+Each piece is explained in detail below.
 
 ## Running locally
 
@@ -24,7 +77,9 @@ register.html     create account
 confirm.html      enter the 6-digit code Cognito emails after sign-up
 inventory.html    product grid + detail modal
 manage.html       demo product editor
-css/styles.css    all styling; CSS custom properties at the top
+css/tokens.css    design tokens: colours, fonts, spacing, motion (the Garden theme)
+css/base.css      shared base rules: overflow, focus rings, reduced motion
+css/styles.css    page styling, built on the tokens
 js/auth.js        the only file that knows HOW auth happens
 js/config.js      non-secret settings: the CloudFront image address, the API address
 js/product-source.js  gets/saves products: the API (real sign-in) or browser storage (offline mode)
@@ -32,7 +87,7 @@ js/product-store.js   product validation + the offline browser-storage fallback
 js/inventory.js   builds the cards, drives the detail dialog
 js/data/items.js  the six original sample products (also loaded into DynamoDB)
 infra/            CloudFormation template for the backend + DynamoDB seed data
-docs/             build specs
+docs/             build specs and README screenshots
 amplify.yml       AWS Amplify Hosting build settings (what gets published)
 ```
 
@@ -162,7 +217,7 @@ logs are kept 14 days. Check current pricing before relying on it.
 Live site: **https://main.d1uqn4wd2h771z.amplifyapp.com**
 
 ```
-git push ──▶ GitHub (private repo) ──▶ Amplify Hosting builds ──▶ live site
+git push ──▶ GitHub ──▶ Amplify Hosting builds ──▶ live site
                                         (amplify.yml)               (HTTPS)
 ```
 

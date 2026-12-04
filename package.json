@@ -2,7 +2,7 @@
   "name": "joy-mountain",
   "version": "0.1.0",
   "private": true,
-  "description": "Faith on Joy Mountain — storefront for homegrown, handmade and locally produced goods.",
+  "description": "Joy Mountain: a demo storefront for homegrown, handmade and locally produced goods, on a serverless AWS backend.",
   "scripts": {
     "start": "serve . -l 3000",
     "test": "node tests/product-store.test.mjs"
